@@ -5,80 +5,86 @@ namespace LoadShorting;
 /// </summary>
 public class Statistics
 {
-    /// <summary>
-    /// Represents the number of totes assigned to each destination.Index = destination number (0 to n). Destination 0 = failed divert.
-    /// </summary>
-    /// <remarks>The index of the array corresponds to the destination number, where destination 0 represents
-    /// failed diverts. Each element in the array indicates the count of totes for the respective destination.</remarks>
+    private readonly int[] _totesPerDestination;
+    private readonly int[] _cartonsPerDestination;
 
-    private int[] _totesPerDestination;
-    private int[] _cartonsPerDestination;
+    private int _totalLoads;
+    private int _totalTotes;
+    private int _totalCartons;
+    private int _skusOfAllTotes;
+    private int _itemsOfAllCartons;
 
-    private int _totalLoads = 0;
-    private int _totalTotes = 0;
-    private int _totalCartons = 0;
-    private int _skusOfAllTotes = 0;
-    private int _itemsOfAllCartons = 0;
-
-    public int DestinationCount { get; set; }
+    public int DestinationCount { get; }
 
     public Statistics(int destinationCount)
     {
+        if (destinationCount < UserInput.MinimumDestinationCount ||
+            destinationCount > UserInput.MaximumDestinationCount)
+        {
+            throw new ArgumentOutOfRangeException(nameof(destinationCount));
+        }
+
         DestinationCount = destinationCount;
-        _totesPerDestination = new int[destinationCount + 1];
-        _cartonsPerDestination = new int[destinationCount + 1];
+        _totesPerDestination = new int[destinationCount + UserInput.FirstDestination];
+        _cartonsPerDestination = new int[destinationCount + UserInput.FirstDestination];
     }
 
     /// <summary>
-    /// Updates the load tracking statistics for a specific destination.Remember that a load reached a destination
+    /// Adds a processed load to the statistics for its actual destination.
     /// </summary>
-    /// <remarks>This method increments the total load count and updates the statistics for either totes or
-    /// cartons  based on the type of the provided load. For totes, it updates the total number of totes, the count  of
-    /// totes delivered to the specified destination, and the total SKU count across all totes. For cartons,  it updates
-    /// the total number of cartons, the count of cartons delivered to the specified destination,  and the total item
-    /// count across all cartons.</remarks>
     /// <param name="load">The load to be added, which contains information about its type and contents.</param>
     /// <param name="reachedDestination">The identifier of the destination where the load was delivered.</param>
     public void AddLoad(Load load, int reachedDestination)
     {
-        _totalLoads = _totalLoads + 1;
+        ArgumentNullException.ThrowIfNull(load);
+        ValidateDestination(reachedDestination);
 
-        if (load.IsTote)
+        switch (load)
         {
-            _totesPerDestination[reachedDestination] = _totesPerDestination[reachedDestination] + 1;
-            _totalTotes = _totalTotes + 1;
-            _skusOfAllTotes = _skusOfAllTotes + load.SkuCount;
+            case Tote tote:
+                _totesPerDestination[reachedDestination]++;
+                _totalTotes++;
+                _skusOfAllTotes += tote.SkuCount;
+                break;
+            case Carton carton:
+                _cartonsPerDestination[reachedDestination]++;
+                _totalCartons++;
+                _itemsOfAllCartons += carton.ItemCount;
+                break;
+            default:
+                throw new ArgumentException("Unsupported load type.", nameof(load));
         }
-        else
-        {
-            _cartonsPerDestination[reachedDestination] = _cartonsPerDestination[reachedDestination] + 1;
-            _totalCartons = _totalCartons + 1;
-            _itemsOfAllCartons = _itemsOfAllCartons + load.ItemCount;
-        }
+
+        _totalLoads++;
     }
 
     public int GetToteCount(int destination)
     {
+        ValidateDestination(destination);
         return _totesPerDestination[destination];
     }
 
     public int GetCartonCount(int destination)
     {
+        ValidateDestination(destination);
         return _cartonsPerDestination[destination];
     }
 
     public int GetLoadCount(int destination)
     {
+        ValidateDestination(destination);
         return _totesPerDestination[destination] + _cartonsPerDestination[destination];
     }
 
     /// <summary>
-    /// Percentage of all loads that reached this destination
+    /// Gets the percentage of all processed loads that reached a destination.
     /// </summary>
-    /// <param name="destination"></param>
-    /// <returns></returns>
+    /// <param name="destination">The destination to report, including the failed-divert destination.</param>
+    /// <returns>The percentage of processed loads at the destination, or zero when no loads were processed.</returns>
     public double GetPercentage(int destination)
     {
+        ValidateDestination(destination);
+
         if (_totalLoads == 0)
         {
             return 0;
@@ -105,5 +111,13 @@ public class Statistics
         }
 
         return (double)_itemsOfAllCartons / _totalCartons;
+    }
+
+    private void ValidateDestination(int destination)
+    {
+        if (destination < UserInput.FailedDestination || destination > DestinationCount)
+        {
+            throw new ArgumentOutOfRangeException(nameof(destination));
+        }
     }
 }
