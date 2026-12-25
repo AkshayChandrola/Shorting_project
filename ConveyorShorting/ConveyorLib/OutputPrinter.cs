@@ -44,7 +44,7 @@ public class OutputPrinter
         Console.WriteLine("=== Summary ===");
         Console.WriteLine($"{"Destination", -12} | {"Loads",6} | {"Percent",9} | {"Totes",6} | {"Cartons",8}");
 
-        for (int destination = 0; destination <= statistics.DestinationCount; destination++)
+        for (int destination = UserInput.FailedDestination; destination <= statistics.DestinationCount; destination++)
         {
             Console.WriteLine(
                 $"{destination,-12} | " +

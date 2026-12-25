@@ -21,8 +21,10 @@ public class UserInput
     public const int MaximumLoadCount = 10000000;
     public const int MinimumPercentage = 0;
     public const int MaximumPercentage = 100;
+    public const double PercentageScale = 100.0;
     public const int MinimumRandomRoll = 1;
     public const int MaximumRandomRoll = 100;
+    public const int DefaultRandomSeed = 12345;
     public const int MinimumToteSkuCount = 1;
     public const int MaximumToteSkuCount = 10;
     public const int MaximumToteItemCount = 20;
@@ -41,6 +43,8 @@ public class UserInput
 
     public int TotePercent { get; set; }
 
+    public int RandomSeed { get; set; } = DefaultRandomSeed;
+
     public void AskUser()
     {
         Console.WriteLine("=== Conveyor destination simulation ===");
@@ -50,7 +54,9 @@ public class UserInput
             MinimumDestinationCount,
             MaximumDestinationCount);
 
-        Console.WriteLine("Strategy: 1 = Round robin, 2 = Uniform random");
+        Console.WriteLine(
+            $"Strategy: {(int)DestinationSelectionStrategy.RoundRobin} = Round robin, " +
+            $"{(int)DestinationSelectionStrategy.UniformRandom} = Uniform random");
         Strategy = (DestinationSelectionStrategy)AskNumber(
             "Strategy",
             (int)DestinationSelectionStrategy.RoundRobin,
@@ -63,6 +69,34 @@ public class UserInput
         FailurePercent = AskNumber("Failure percentage", MinimumPercentage, MaximumPercentage);
         LoadCount = AskNumber("Number of total loads", MinimumLoadCount, MaximumLoadCount);
         TotePercent = AskNumber("Percentage of totes (the rest are cartons)", MinimumPercentage, MaximumPercentage);
+        RandomSeed = AskOptionalSeed();
+    }
+
+    private int AskOptionalSeed()
+    {
+        while (true)
+        {
+            Console.Write($"Random seed (press Enter for the repeatable default {DefaultRandomSeed}): ");
+            string text = Console.ReadLine();
+
+            if (text == null)
+            {
+                Console.WriteLine("No input available. Program stops.");
+                Environment.Exit(1);
+            }
+
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return DefaultRandomSeed;
+            }
+
+            if (int.TryParse(text, out int seed))
+            {
+                return seed;
+            }
+
+            Console.WriteLine("Invalid seed, please enter a whole number or press Enter for the default.");
+        }
     }
 
     private int AskNumber(string question, int min, int max)

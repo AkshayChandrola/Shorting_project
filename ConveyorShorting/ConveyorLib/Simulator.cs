@@ -8,7 +8,7 @@ public class Simulator
     private readonly UserInput _input;
     private readonly Statistics _statistics;
     private readonly OutputPrinter _printer;
-    private readonly RandomHelper _random;
+    private readonly IRandomHelper _random;
     private readonly DestinationSelector _selector;
 
     /// <summary>
@@ -18,6 +18,18 @@ public class Simulator
     /// <param name="statistics">The statistics collector for processed loads.</param>
     /// <param name="printer">The printer used to display load and summary results.</param>
     public Simulator(UserInput input, Statistics statistics, OutputPrinter printer)
+        : this(input, statistics, printer, null)
+    {
+    }
+
+    /// <summary>
+    /// Initializes the simulator with an optional random/load generator.
+    /// </summary>
+    /// <param name="input">The simulation settings entered by the user.</param>
+    /// <param name="statistics">The statistics collector for processed loads.</param>
+    /// <param name="printer">The printer used to display load and summary results.</param>
+    /// <param name="random">The random/load generator, or null to use the configured seeded generator.</param>
+    public Simulator(UserInput input, Statistics statistics, OutputPrinter printer, IRandomHelper random)
     {
         _input = input ?? throw new ArgumentNullException(nameof(input));
         _statistics = statistics ?? throw new ArgumentNullException(nameof(statistics));
@@ -28,7 +40,7 @@ public class Simulator
             throw new ArgumentException("Statistics must be configured for the same destination count as the simulation.", nameof(statistics));
         }
 
-        _random = new RandomHelper(_input);
+        _random = random ?? new RandomHelper(_input);
         _selector = new DestinationSelector(_input, _random);
     }
 

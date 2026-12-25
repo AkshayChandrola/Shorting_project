@@ -3,14 +3,17 @@ namespace LoadShorting;
 /// <summary>
 /// Generates random outcomes and loads using the simulation settings.
 /// </summary>
-public class RandomHelper
+public class RandomHelper : IRandomHelper
 {
-    private readonly Random _random = new Random();
+    private const long InclusiveUpperBoundAdjustment = 1;
+
+    private readonly Random _random;
     private readonly UserInput _input;
 
     public RandomHelper(UserInput input)
     {
         _input = input ?? throw new ArgumentNullException(nameof(input));
+        _random = new Random(_input.RandomSeed);
     }
 
     /// <summary>
@@ -23,7 +26,7 @@ public class RandomHelper
             throw new ArgumentOutOfRangeException(nameof(min), "The minimum must not exceed the maximum.");
         }
 
-        return (int)_random.NextInt64(min, (long)max + 1);
+        return (int)_random.NextInt64(min, (long)max + InclusiveUpperBoundAdjustment);
     }
 
     /// <summary>

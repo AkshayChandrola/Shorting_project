@@ -90,7 +90,7 @@ public class Statistics
             return 0;
         }
 
-        return GetLoadCount(destination) * 100.0 / _totalLoads;
+        return GetLoadCount(destination) * UserInput.PercentageScale / _totalLoads;
     }
 
     public double GetAverageSkusPerTote()
