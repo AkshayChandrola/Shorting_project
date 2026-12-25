@@ -5,14 +5,16 @@ namespace LoadShorting;
 /// </summary>
 public class DestinationSelector
 {
+    private const int NoLoadsRemaining = 0;
+
     private readonly UserInput _input;
-    private readonly RandomHelper _random;
+    private readonly IRandomHelper _random;
 
     private int _lastRoundRobin = UserInput.FirstDestination - 1;
     private int _currentDestination = UserInput.FailedDestination;
     private int _loadsLeft;
 
-    public DestinationSelector(UserInput input, RandomHelper random)
+    public DestinationSelector(UserInput input, IRandomHelper random)
     {
         _input = input ?? throw new ArgumentNullException(nameof(input));
         _random = random ?? throw new ArgumentNullException(nameof(random));
@@ -35,13 +37,13 @@ public class DestinationSelector
     /// </summary>
     public int GetNextDestination()
     {
-        if (_loadsLeft == 0)
+        if (_loadsLeft == NoLoadsRemaining)
         {
             _currentDestination = ChooseNewDestination();
             _loadsLeft = _input.ConsecutiveLoads;
         }
 
-        _loadsLeft = _loadsLeft - 1;
+        _loadsLeft--;
         return _currentDestination;
     }
 
